@@ -1,0 +1,11 @@
+{
+  "seed": 20261227,
+  "n_companies": 40,
+  "candidate_k": 20,
+  "rrf_k": 60,
+  "embedding_model": "BAAI/bge-small-zh-v1.5",
+  "reranker_model": "BAAI/bge-reranker-base",
+  "device": "auto",
+  "bootstrap_samples": 2000,
+  "rerank_configs": ["hybrid"]
+}

@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "benchmark": "ai-prod-bench/cuda",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "python": "3.12.8",
+    "numpy": "2.5.5",
+    "note": "Synthetic workload; production 15min->2min is a separate company result."
+  },
+  "config": {
+    "n_assets": 100000,
+    "n_days": 2520,
+    "n_factors": 4,
+    "repeats": 5,
+    "warmup": 2,
+    "seed": 20261227
+  },
+  "cpu": {
+    "median_ms": 257.48062500497326,
+    "min_ms": 254.92141698487103,
+    "max_ms": 265.1371249812655
+  },
+  "cuda": null,
+  "speedup_e2e": null,
+  "max_abs_diff": null,
+  "status": "ok"
+}

@@ -1,0 +1,8 @@
+{
+  "seed": 20261227,
+  "n_assets": 100000,
+  "n_days": 2520,
+  "n_factors": 4,
+  "repeats": 5,
+  "warmup": 2
+}

@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-prod-bench"
+version = "0.1.0"
+description = "Reproducible synthetic benchmarks for CUDA backtesting, TensorRT FP16 inference and Chinese RAG reranking."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Chenglin Du", email = "dclls@foxmail.com" }]
+keywords = ["cuda", "tensorrt", "rag", "benchmark", "reranking", "inference"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C++",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+rag = [
+  "sentence-transformers>=3.0",
+  "torch>=2.2",
+  "jieba>=0.42.1",
+  "scipy>=1.11",
+]
+gpu = [
+  "onnx>=1.16",
+  "onnxruntime>=1.18",
+  "scikit-learn>=1.4",
+  "tensorrt>=10.0",
+  "torch>=2.2",
+]
+dev = [
+  "pytest>=8.0",
+  "onnx>=1.16",
+  "onnxruntime>=1.18",
+  "scikit-learn>=1.4",
+]
+
+[project.scripts]
+prodbench-rag = "prodbench.rag.evaluate:main"
+prodbench-cuda = "prodbench.cuda.benchmark:main"
+prodbench-trt = "prodbench.tensorrt.benchmark:main"
+
+[tool.setuptools.packages.find]
+include = ["prodbench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
