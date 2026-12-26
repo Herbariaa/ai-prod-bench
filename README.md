@@ -1,5 +1,8 @@
 # ai-prod-bench
 
+[![ci](https://github.com/Herbariaa/ai-prod-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Herbariaa/ai-prod-bench/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Public, synthetic benchmark harnesses for three production AI metrics:
 
 | # | Production reference (resume, anonymized) | Public harness |
