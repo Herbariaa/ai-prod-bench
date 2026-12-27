@@ -80,6 +80,15 @@ records `results/cuda_results.json`, builds TensorRT FP32/FP16 engines, and
 records `results/tensorrt_results.json`. See [cuda/README.md](cuda/README.md)
 and [tensorrt/README.md](tensorrt/README.md) for the exact fields.
 
+## Evidence status
+
+| Area | In this repository | Status |
+| --- | --- | --- |
+| RAG retrieval (BM25 / BGE dense / RRF / bge-reranker) | code, synthetic data, `results/rag_results.json` | measured on this machine (MPS); synthetic corpus |
+| CUDA backtest | C++ CPU reference measured; CUDA kernel, host wrapper and run script | GPU path not run here (`cuda: null`) |
+| TensorRT FP16 risk MLP | ONNX export + FP32 baseline measured; TensorRT build/benchmark scripts | GPU path not run here (no TensorRT latency numbers) |
+| vLLM serving, LoRA/QLoRA, OCR/layout parsing, Milvus/FAISS, Elasticsearch, Kubernetes, Prometheus/Grafana | not part of this repository | production-only experience or study notes; no public measured results here |
+
 ## Why synthetic?
 
 - Company code, model weights, documents and queries cannot be published.
