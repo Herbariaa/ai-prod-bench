@@ -4,7 +4,8 @@
 
 - [x] Run CUDA and TensorRT benchmarks on an RTX 3070 (sm_86) and commit results JSON (#4, PR #5 by @linox1953)
 - [ ] Run CUDA and TensorRT benchmarks on an RTX 4090 and commit results JSON (#1)
-- [ ] Add vLLM serving benchmark harness (TTFT / TPOT / throughput) (#2)
+- [x] Add vLLM serving benchmark harness (TTFT / TPOT / throughput) (#2)
+- [ ] Run vLLM serving benchmark on RTX 3070 and commit results JSON (#6)
 - [ ] Add CLI report for paired bootstrap CI and McNemar test (#3)
 
 ## v0.1.0 — 2026-12-26

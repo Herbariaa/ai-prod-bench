@@ -103,6 +103,22 @@ records `results/cuda_results.json`, builds TensorRT FP32/FP16 engines, and
 records `results/tensorrt_results.json`. See [cuda/README.md](cuda/README.md)
 and [tensorrt/README.md](tensorrt/README.md) for the exact fields. For an RTX 3070 (sm_86) run, follow [docs/RTX3070_RUNBOOK.md](docs/RTX3070_RUNBOOK.md) and Issue #4.
 
+## vLLM serving benchmark (harness included; RTX 3070 run pending)
+
+`prodbench.serving.benchmark` benchmarks any OpenAI-compatible `/v1/chat/completions`
+server with SSE streaming (vLLM included). It uses only the Python standard
+library and reports per concurrency level: TTFT P50/P95, TPOT P50/P95, latency,
+output tokens/s and requests/s.
+
+```bash
+python -m prodbench.serving.benchmark \
+  --config configs/serving.json --out results/serving_results.json
+```
+
+See [docs/RTX3070_SERVING_RUNBOOK.md](docs/RTX3070_SERVING_RUNBOOK.md) and
+Issue #6 for the RTX 3070 run (Qwen2.5-0.5B-Instruct). No serving numbers are
+checked in until that run is completed.
+
 ## Evidence status
 
 | Area | In this repository | Status |
@@ -110,7 +126,8 @@ and [tensorrt/README.md](tensorrt/README.md) for the exact fields. For an RTX 30
 | RAG retrieval (BM25 / BGE dense / RRF / bge-reranker) | code, synthetic data, `results/rag_results.json` | measured on this machine (MPS); synthetic corpus |
 | CUDA backtest | `results/cuda_results.json`: RTX 3070 8GB, CPU 412.17 ms → CUDA 5.905 ms, 69.80×, `max_abs_diff` 4.17e-6 | measured on RTX 3070 (`sm_86`) |
 | TensorRT FP16 risk MLP | `results/tensorrt_results.json`: FP32/FP16 p50 ≈0.0225 ms, AUC 0.890829, `latency_speedup` 1.0014× | measured on RTX 3070 (`sm_86`) |
-| vLLM serving, LoRA/QLoRA, OCR/layout parsing, Milvus/FAISS, Elasticsearch, Kubernetes, Prometheus/Grafana | not part of this repository | production-only experience or study notes; no public measured results here |
+| vLLM serving (TTFT / TPOT / throughput) | `prodbench/serving/benchmark.py`, `configs/serving.json`, mock-server tests | harness ready; **RTX 3070 result pending** (Issue #6) |
+| LoRA/QLoRA, OCR/layout parsing, Milvus/FAISS, Elasticsearch, Kubernetes, Prometheus/Grafana | not part of this repository | production-only experience or study notes; no public measured results here |
 
 ## Why synthetic?
 
