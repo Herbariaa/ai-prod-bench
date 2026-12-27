@@ -14,9 +14,10 @@ Public, synthetic benchmark harnesses for three production AI metrics:
 > **Read this first.** The production numbers are company results and are not
 > reproducible from this repository (private code and data). This repo provides
 > **same-methodology synthetic benchmarks**; it does not claim that the synthetic
-> runs reproduce the exact production values. The GPU paths are complete and
-> documented, but this repository was prepared on an Apple Silicon Mac without
-> an NVIDIA GPU, so **no CUDA/TensorRT GPU number is checked in**.
+> runs reproduce the exact production values. CUDA and TensorRT were measured on
+> an RTX 3070 8GB (`sm_86`) by a collaborator ([#5](https://github.com/Herbariaa/ai-prod-bench/pull/5));
+> the production reference was an RTX 4090 24GB workload, so the numbers are not
+> directly comparable.
 
 ## What is measured here
 
@@ -40,17 +41,39 @@ free win.
 
 ![RAG retrieval results](results/rag_recall.svg)
 
-### CUDA CPU reference (GPU path not run here)
+### CUDA backtest (measured on RTX 3070 8GB)
 
-`results/cuda_cpu_full.json`: 100,000 assets × 2,520 days × 4 factors,
-single-thread C++ reference = **257.48ms median** on the M4 Pro. `cuda` is
-`null`; run `scripts/run_gpu.sh` on an RTX 4090 to fill it.
+`results/cuda_results.json`: 100,000 assets × 2,520 days × 4 factors,
+single-thread C++ CPU reference vs one fused CUDA kernel. RTX 3070 8GB (`sm_86`),
+CUDA 12.8.61, driver 595.112.07:
 
-### TensorRT ONNX baseline (TensorRT path not run here)
+| CPU median | CUDA median | speedup | max_abs_diff |
+| ---: | ---: | ---: | ---: |
+| 412.17 ms | 5.905 ms | 69.80× | 4.17e-6 |
 
-`results/tensorrt_export_metrics.json`: synthetic 64→128→64→1 MLP, 20,000 samples,
-FP32 AUC **0.8908**, ONNX Runtime max abs diff **1.19e-7**. No TensorRT latency
-is claimed until the GPU script runs.
+The M4 Pro CPU-only reference is still available in `results/cuda_cpu_full.json`
+(`cuda: null`). The 69.80× number is the synthetic single-thread-CPU-vs-GPU
+speedup on this harness; it is **not** the production RTX 4090 15min→2min (7.5×)
+result and the two should not be compared as equivalent.
+
+### TensorRT FP16 risk MLP (measured on RTX 3070 8GB)
+
+`results/tensorrt_results.json`: synthetic 64→128→64→1 MLP, 20,000 samples,
+batch=32, TensorRT 10.13.3.9, PyTorch 2.11.0+cu128:
+
+| Precision | AUC | p50 latency | p95 latency |
+| --- | ---: | ---: | ---: |
+| FP32 | 0.890829 | 0.02256 ms | 0.02867 ms |
+| FP16 | 0.890829 | 0.022528 ms | 0.02992 ms |
+
+`auc_delta` is 0.0 and `latency_speedup` is 1.0014×. For this tiny MLP at
+batch=32 the measurement is dominated by kernel launch / event-timing overhead,
+so FP16 shows almost no latency change here; that does not say much about
+larger models or batches. The production 8.5ms→4.2ms result is a different
+model and measurement, and is not reproduced by this synthetic proxy.
+
+The ONNX FP32 baseline remains in `results/tensorrt_export_metrics.json`
+(FP32 AUC 0.8908, ONNX Runtime max abs diff 1.19e-7).
 
 ## Quick start
 
@@ -85,8 +108,8 @@ and [tensorrt/README.md](tensorrt/README.md) for the exact fields. For an RTX 30
 | Area | In this repository | Status |
 | --- | --- | --- |
 | RAG retrieval (BM25 / BGE dense / RRF / bge-reranker) | code, synthetic data, `results/rag_results.json` | measured on this machine (MPS); synthetic corpus |
-| CUDA backtest | C++ CPU reference measured; CUDA kernel, host wrapper and run script | GPU path not run here (`cuda: null`) |
-| TensorRT FP16 risk MLP | ONNX export + FP32 baseline measured; TensorRT build/benchmark scripts | GPU path not run here (no TensorRT latency numbers) |
+| CUDA backtest | `results/cuda_results.json`: RTX 3070 8GB, CPU 412.17 ms → CUDA 5.905 ms, 69.80×, `max_abs_diff` 4.17e-6 | measured on RTX 3070 (`sm_86`) |
+| TensorRT FP16 risk MLP | `results/tensorrt_results.json`: FP32/FP16 p50 ≈0.0225 ms, AUC 0.890829, `latency_speedup` 1.0014× | measured on RTX 3070 (`sm_86`) |
 | vLLM serving, LoRA/QLoRA, OCR/layout parsing, Milvus/FAISS, Elasticsearch, Kubernetes, Prometheus/Grafana | not part of this repository | production-only experience or study notes; no public measured results here |
 
 ## Why synthetic?
@@ -112,7 +135,7 @@ prodbench/
 cuda/          backtest_kernel.cu, backtest_cpu.cpp, Makefile
 configs/       fixed seeds and workload sizes
 data/          generated RAG corpus/queries/qrels
-results/       measured CPU/RAG results; GPU results are generated, not checked in
+results/       measured CPU / RAG / RTX 3070 GPU results (see results/README.md)
 docs/          methodology and production-vs-synthetic mapping
 tests/         CPU-only tests (CUDA CPU path, ONNX export, RAG metrics)
 ```

@@ -7,16 +7,18 @@ and see what each change buys on a known workload.
 
 | Metric | Production reference (anonymized) | Synthetic harness here | What transfers |
 | --- | --- | --- | --- |
-| CUDA asset backtest | 15min → 2min (7.5×) on one RTX 4090 24GB; peak VRAM 18GB → 9GB; relative error < 1e-6 | 100,000 assets × 2,520 days × 4 factors; C++ CPU reference vs one fused CUDA kernel; same outputs: value, max drawdown, annualized volatility | Coalesced `[T, N]` layout, per-asset register reuse, fused one-pass metrics, CPU/CUDA parity. The production H2D volume, data complexity and CPU baseline are not reproduced. |
-| TensorRT risk MLP | 8.5ms → 4.2ms at batch=32, FP16; AUC 0.892 → 0.891 | 64→128→64→1 ReLU MLP trained on 20,000 synthetic samples; ONNX export; TensorRT FP32 vs FP16 engine; batch=32 latency and AUC on the same test set | ONNX export path, dynamic-batch profile, FP16 flag, per-call CUDA-event timing, AUC regression. The model weights and test set are synthetic. |
+| CUDA asset backtest | 15min → 2min (7.5×) on one RTX 4090 24GB; peak VRAM 18GB → 9GB; relative error < 1e-6 | RTX 3070 8GB: CPU 412.17 ms → CUDA 5.905 ms (69.80×), `max_abs_diff` 4.17e-6; 100,000 assets × 2,520 days × 4 factors; same outputs: value, max drawdown, annualized volatility | Coalesced `[T, N]` layout, per-asset register reuse, fused one-pass metrics, CPU/CUDA parity. The production H2D volume, data complexity and CPU baseline are not reproduced. |
+| TensorRT risk MLP | 8.5ms → 4.2ms at batch=32, FP16; AUC 0.892 → 0.891 | RTX 3070 8GB: FP32 p50 0.02256 ms, FP16 p50 0.022528 ms, AUC 0.890829 for both, `latency_speedup` 1.0014×; 64→128→64→1 synthetic MLP, batch=32 | ONNX export path, dynamic-batch profile, FP16 flag, per-call CUDA-event timing, AUC regression. The model weights and test set are synthetic. |
 | Chinese RAG reranking | Recall@5 0.72 → 0.86 on 200 human-labeled queries; P99 180ms | 200 programmatically generated queries over 400 chunks; BM25, BGE-small-zh-v1.5, RRF hybrid, bge-reranker-base; paired bootstrap CI and exact McNemar test | The evaluation protocol, the rerank/latency trade-off, and the failure analysis. The corpus, queries and absolute scores are synthetic. |
 
 ## Rules
 
-1. **No invented GPU numbers.** The checked-in CUDA result is CPU-only and says
-   `"cuda": null`. The checked-in TensorRT result is the ONNX FP32 baseline; it
-   does not claim a TensorRT latency. Run the GPU commands on an NVIDIA machine
-   to produce `cuda_results.json` and `tensorrt_results.json`.
+1. **No invented GPU numbers.** The checked-in `results/cuda_results.json` and
+   `results/tensorrt_results.json` were produced by actually running the scripts
+   on an RTX 3070 8GB (`sm_86`, CUDA 12.8.61, TensorRT 10.13.3.9) in PR #5. The
+   earlier CPU-only run (`cuda_cpu_full.json`, `"cuda": null`) and ONNX FP32
+   baseline (`tensorrt_export_metrics.json`) are kept for comparison. A run on
+   the production RTX 4090 is still open as Issue #1.
 2. **Synthetic data is labelled.** RAG documents, CUDA loadings/factors and the
    risk MLP dataset are generated from fixed seeds. They are not company data
    and must not be used for investment or credit decisions.
