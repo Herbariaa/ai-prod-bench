@@ -1,0 +1,10 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "prompt": "请用三句话解释什么是检索增强生成（RAG），并说明重排的作用。",
+  "max_tokens": 64,
+  "timeout_s": 120,
+  "warmup": 2,
+  "concurrency": [1, 4, 8],
+  "requests_per_level": 8
+}
