@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "benchmark": "ai-prod-bench/cuda",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.43",
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "note": "Synthetic workload; production 15min->2min is a separate company result."
+  },
+  "config": {
+    "n_assets": 100000,
+    "n_days": 2520,
+    "n_factors": 4,
+    "repeats": 5,
+    "warmup": 2,
+    "seed": 20261227
+  },
+  "cpu": {
+    "median_ms": 412.1743819996482,
+    "min_ms": 411.0164399971836,
+    "max_ms": 419.73745999712264
+  },
+  "cuda": {
+    "device": "NVIDIA GeForce RTX 3070",
+    "median_ms": 5.904934998397948,
+    "min_ms": 5.761592001363169,
+    "max_ms": 6.013065998558886
+  },
+  "speedup_e2e": 69.8016798002813,
+  "max_abs_diff": 4.172325134277344e-06,
+  "status": "ok"
+}
