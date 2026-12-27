@@ -78,7 +78,7 @@ bash scripts/run_gpu.sh
 This builds `cuda/libbacktest_cuda.so` (default `ARCH=sm_89` for RTX 4090),
 records `results/cuda_results.json`, builds TensorRT FP32/FP16 engines, and
 records `results/tensorrt_results.json`. See [cuda/README.md](cuda/README.md)
-and [tensorrt/README.md](tensorrt/README.md) for the exact fields.
+and [tensorrt/README.md](tensorrt/README.md) for the exact fields. For an RTX 3070 (sm_86) run, follow [docs/RTX3070_RUNBOOK.md](docs/RTX3070_RUNBOOK.md) and Issue #4.
 
 ## Evidence status
 
