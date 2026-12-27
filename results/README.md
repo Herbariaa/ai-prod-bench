@@ -11,7 +11,7 @@ This directory deliberately separates three kinds of numbers.
 | `cuda_results.json` | produced on an NVIDIA GPU | Run `python -m prodbench.cuda.benchmark --device cuda`. Not checked in. |
 | `tensorrt_results.json` | produced on an NVIDIA GPU | Run `python -m prodbench.tensorrt.benchmark`. Not checked in. |
 
-The production numbers in the resume (CUDA 15min→2min, TensorRT 8.5ms→4.2ms and
+The production numbers (CUDA 15min→2min, TensorRT 8.5ms→4.2ms and
 AUC 0.892→0.891, RAG Recall@5 0.72→0.86) are **reference results from company
 projects**. They are not copied into the JSON files above as if this synthetic
 harness had reproduced them.

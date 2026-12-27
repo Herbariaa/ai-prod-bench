@@ -5,7 +5,7 @@
 
 Public, synthetic benchmark harnesses for three production AI metrics:
 
-| # | Production reference (resume, anonymized) | Public harness |
+| # | Production reference (anonymized) | Public harness |
 | --- | --- | --- |
 | 1 | CUDA asset backtest: **15min → 2min (7.5×)** on one RTX 4090 24GB; peak VRAM 18GB → 9GB | Fused CUDA kernel vs C++ CPU reference on 100,000 assets × 2,520 days × 4 factors |
 | 2 | TensorRT FP16 risk MLP: **8.5ms → 4.2ms** at batch=32; AUC **0.892 → 0.891** | 64→128→64→1 MLP, ONNX export, FP32/FP16 TensorRT engine, latency + AUC |

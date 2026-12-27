@@ -1,6 +1,6 @@
 # TensorRT FP16 risk-MLP benchmark
 
-This is a synthetic proxy for the production model described in the resume:
+This is a synthetic proxy for the production model described in the case study:
 **64-dim feature MLP, batch=32, FP16 latency 8.5ms → 4.2ms, AUC 0.892 → 0.891**.
 The company model and test set are not public.
 

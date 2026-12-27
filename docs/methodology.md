@@ -5,7 +5,7 @@ the company's private workload. It is to make the **measurement protocol** and
 the engineering decisions reproducible, so that a reader can run the same code
 and see what each change buys on a known workload.
 
-| Metric | Production reference (resume, anonymized) | Synthetic harness here | What transfers |
+| Metric | Production reference (anonymized) | Synthetic harness here | What transfers |
 | --- | --- | --- | --- |
 | CUDA asset backtest | 15min → 2min (7.5×) on one RTX 4090 24GB; peak VRAM 18GB → 9GB; relative error < 1e-6 | 100,000 assets × 2,520 days × 4 factors; C++ CPU reference vs one fused CUDA kernel; same outputs: value, max drawdown, annualized volatility | Coalesced `[T, N]` layout, per-asset register reuse, fused one-pass metrics, CPU/CUDA parity. The production H2D volume, data complexity and CPU baseline are not reproduced. |
 | TensorRT risk MLP | 8.5ms → 4.2ms at batch=32, FP16; AUC 0.892 → 0.891 | 64→128→64→1 ReLU MLP trained on 20,000 synthetic samples; ONNX export; TensorRT FP32 vs FP16 engine; batch=32 latency and AUC on the same test set | ONNX export path, dynamic-batch profile, FP16 flag, per-call CUDA-event timing, AUC regression. The model weights and test set are synthetic. |

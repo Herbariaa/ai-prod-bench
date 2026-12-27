@@ -1,6 +1,6 @@
 # CUDA asset-backtest benchmark
 
-This is a synthetic proxy for the production workload described in the resume:
+This is a synthetic proxy for the production workload described in the case study:
 **100,000 assets, one batch, 15min → 2min on an RTX 4090 24GB**. It is not the
 company code or company data.
 
