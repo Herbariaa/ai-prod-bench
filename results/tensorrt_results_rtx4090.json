@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "benchmark": "ai-prod-bench/tensorrt",
+    "platform": "Linux-5.15.0-97-generic-x86_64-with-glibc2.35",
+    "python": "3.12.3",
+    "torch": "2.5.1+cu124",
+    "tensorrt": "10.0.1",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "synthetic": true,
+    "note": "Synthetic risk-MLP proxy; production 8.5ms->4.2ms and AUC 0.892->0.891 are separate company results."
+  },
+  "config": {
+    "onnx_path": "artifacts/risk_mlp.onnx",
+    "batch_size": 32,
+    "warmup": 200,
+    "iterations": 1000,
+    "n_features": 64
+  },
+  "engines": {
+    "fp32": {
+      "auc": 0.8909018136072544,
+      "latency": {
+        "p50_ms": 0.02687999978661537,
+        "p95_ms": 0.0284816007129848,
+        "mean_ms": 0.027291263930499552,
+        "qps": 1172536.3867899927,
+        "batch_size": 32,
+        "iterations": 1000,
+        "warmup": 200
+      }
+    },
+    "fp16": {
+      "auc": 0.8909065636262545,
+      "latency": {
+        "p50_ms": 0.022655999287962914,
+        "p95_ms": 0.023552000522613525,
+        "mean_ms": 0.02300230419076979,
+        "qps": 1391164.9778477733,
+        "batch_size": 32,
+        "iterations": 1000,
+        "warmup": 200
+      }
+    }
+  },
+  "baseline_numpy_auc": 0.8909020636082544,
+  "auc_delta": 4.75001900013261e-06,
+  "latency_speedup": 1.1864407058353263
+}

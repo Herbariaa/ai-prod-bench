@@ -14,11 +14,13 @@ Public, synthetic benchmark harnesses for three production AI metrics:
 > **Read this first.** The production numbers are company results and are not
 > reproducible from this repository (private code and data). This repo provides
 > **same-methodology synthetic benchmarks**; it does not claim that the synthetic
-> runs reproduce the exact production values. CUDA, TensorRT and the vLLM serving
-> benchmark were measured on an RTX 3070 8GB (`sm_86`) by a collaborator
+> runs reproduce the exact production values. The original CUDA, TensorRT and vLLM
+> serving results were measured on an RTX 3070 8GB (`sm_86`) by a collaborator
 > ([#5](https://github.com/Herbariaa/ai-prod-bench/pull/5),
-> [#8](https://github.com/Herbariaa/ai-prod-bench/pull/8)); the production
-> reference was an RTX 4090 24GB workload, so the numbers are not directly comparable.
+> [#8](https://github.com/Herbariaa/ai-prod-bench/pull/8)). The CUDA and TensorRT
+> harnesses were also actually run on an RTX 4090 24GB on 2026-12-29
+> (`results/*_rtx4090.json`); they are still synthetic harness numbers, not the
+> production 15min→2min / 8.5ms→4.2ms results, and are not directly comparable.
 
 ## What is measured here
 
@@ -101,6 +103,35 @@ model and measurement, and is not reproduced by this synthetic proxy.
 The ONNX FP32 baseline remains in `results/tensorrt_export_metrics.json`
 (FP32 AUC 0.8908, ONNX Runtime max abs diff 1.19e-7).
 
+### RTX 4090 24GB rerun (CUDA + TensorRT, synthetic harness)
+
+The same CUDA and TensorRT harnesses were rerun on an AutoDL single-card RTX
+4090 24GB: Linux 5.15.0, glibc 2.35, NVIDIA driver 580.105.08, CUDA toolkit
+12.4.131, PyTorch 2.5.1+cu124, Python 3.12.3, NumPy 2.1.3. Raw outputs are in
+`results/cuda_results_rtx4090.json` and `results/tensorrt_results_rtx4090.json`;
+the RTX 3070 files above are left untouched.
+
+CUDA backtest (`configs/cuda.json`, 100,000 assets × 2,520 days × 4 factors):
+
+| Device | CPU median | CUDA median | speedup | max_abs_diff | status |
+| --- | ---: | ---: | ---: | ---: | --- |
+| RTX 4090 24GB | 655.61 ms | 3.4367 ms | 190.77× | 4.17e-6 | ok |
+
+TensorRT risk MLP (`configs/tensorrt.json`, batch=32, 200 warmup / 1000
+iterations, TensorRT 10.0.1):
+
+| Precision | AUC | p50 latency | p95 latency |
+| --- | ---: | ---: | ---: |
+| FP32 | 0.890902 | 0.026880 ms | 0.028482 ms |
+| FP16 | 0.890907 | 0.022656 ms | 0.023552 ms |
+
+`auc_delta` is 4.75e-6 and `latency_speedup` is 1.1864× (FP16 vs FP32) on this
+proxy MLP. The CUDA parity check (`max_abs_diff` 4.17e-6 against the C++ CPU
+reference) passes on the 4090. Neither the 190.77× nor the 1.1864× is the
+production result: the production CUDA backtest reports 7.5× and the production
+TensorRT model reports 8.5ms→4.2ms with AUC 0.892→0.891 — different data, model
+and measurement.
+
 ## Quick start
 
 ```bash
@@ -163,6 +194,8 @@ procedure.
 | RAG retrieval (BM25 / BGE dense / RRF / bge-reranker) | code, synthetic data, `results/rag_results.json` | measured on this machine (MPS); synthetic corpus |
 | CUDA backtest | `results/cuda_results.json`: RTX 3070 8GB, CPU 412.17 ms → CUDA 5.905 ms, 69.80×, `max_abs_diff` 4.17e-6 | measured on RTX 3070 (`sm_86`) |
 | TensorRT FP16 risk MLP | `results/tensorrt_results.json`: FP32/FP16 p50 ≈0.0225 ms, AUC 0.890829, `latency_speedup` 1.0014× | measured on RTX 3070 (`sm_86`) |
+| CUDA backtest (RTX 4090 rerun) | `results/cuda_results_rtx4090.json`: CPU 655.61 ms → CUDA 3.4367 ms, 190.77×, `max_abs_diff` 4.17e-6, `status: ok` | measured on RTX 4090 24GB, synthetic harness |
+| TensorRT FP16 risk MLP (RTX 4090 rerun) | `results/tensorrt_results_rtx4090.json`: FP32 p50 0.026880 ms / FP16 p50 0.022656 ms, AUC 0.890902 → 0.890907, `latency_speedup` 1.1864× | measured on RTX 4090 24GB, synthetic harness |
 | vLLM serving (TTFT / TPOT / throughput) | `results/serving_results.json`: concurrency 1→8, TTFT p50 8.53→25.60 ms, output tokens/s 265.8→1882.3 | measured on RTX 3070 (`sm_86`); synthetic workload |
 | LoRA/QLoRA, OCR/layout parsing, Milvus/FAISS, Elasticsearch, Kubernetes, Prometheus/Grafana | not part of this repository | production-only experience or study notes; no public measured results here |
 
