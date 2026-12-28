@@ -14,10 +14,11 @@ Public, synthetic benchmark harnesses for three production AI metrics:
 > **Read this first.** The production numbers are company results and are not
 > reproducible from this repository (private code and data). This repo provides
 > **same-methodology synthetic benchmarks**; it does not claim that the synthetic
-> runs reproduce the exact production values. CUDA and TensorRT were measured on
-> an RTX 3070 8GB (`sm_86`) by a collaborator ([#5](https://github.com/Herbariaa/ai-prod-bench/pull/5));
-> the production reference was an RTX 4090 24GB workload, so the numbers are not
-> directly comparable.
+> runs reproduce the exact production values. CUDA, TensorRT and the vLLM serving
+> benchmark were measured on an RTX 3070 8GB (`sm_86`) by a collaborator
+> ([#5](https://github.com/Herbariaa/ai-prod-bench/pull/5),
+> [#8](https://github.com/Herbariaa/ai-prod-bench/pull/8)); the production
+> reference was an RTX 4090 24GB workload, so the numbers are not directly comparable.
 
 ## What is measured here
 
@@ -40,6 +41,31 @@ Reranking costs about 90ms P50 on this device — that is the trade-off, not a
 free win.
 
 ![RAG retrieval results](results/rag_recall.svg)
+
+### Report CLI (no model or dataset needed)
+
+`prodbench-rag-report` rebuilds the tables above from the per-query rows in a
+results JSON, without loading an embedding model or the corpus:
+
+```bash
+prodbench-rag-report --input results/rag_results.json --out-dir reports
+```
+
+It prints the Markdown tables to stdout and, with `--out-dir`, writes
+`rag_report.md` and `rag_report.json`. The JSON contains a metrics table for
+every config plus the paired Recall@K delta, paired bootstrap 95% CI, the
+A-only / B-only / discordant counts and the exact two-sided McNemar p value.
+By default it uses the pairs recorded under `paired` in the input, `Recall@5`,
+2000 bootstrap samples and seed 20261227, which reproduces every value in
+`results/rag_results.json` exactly. Use `--baseline` / `--candidate` (repeatable)
+to compare other configs, `--k {1,3,5}` to test another Recall@K, and
+`--samples` / `--seed` to change the bootstrap. `--markdown-out` and `--json-out`
+write individual files; `--quiet` suppresses stdout.
+
+The report code lives in `prodbench/rag/report.py` and works on any results JSON
+with `configs.<name>.per_query` rows containing `query_id` and `hit@k` fields.
+Rows from baseline and candidate are aligned by `query_id`; missing, duplicate or
+non-binary hit values are rejected with a clear error.
 
 ### CUDA backtest (measured on RTX 3070 8GB)
 
@@ -84,6 +110,7 @@ uv pip install -e ".[dev,rag]"
 pytest
 python -m prodbench.rag.generate --out data
 python -m prodbench.rag.evaluate --config configs/rag.json --out results/rag_results.json
+prodbench-rag-report --input results/rag_results.json --out-dir reports
 python scripts/plot_rag.py
 
 make -C cuda cpu
@@ -103,7 +130,7 @@ records `results/cuda_results.json`, builds TensorRT FP32/FP16 engines, and
 records `results/tensorrt_results.json`. See [cuda/README.md](cuda/README.md)
 and [tensorrt/README.md](tensorrt/README.md) for the exact fields. For an RTX 3070 (sm_86) run, follow [docs/RTX3070_RUNBOOK.md](docs/RTX3070_RUNBOOK.md) and Issue #4.
 
-## vLLM serving benchmark (harness included; RTX 3070 run pending)
+## vLLM serving benchmark (measured on RTX 3070 8GB)
 
 `prodbench.serving.benchmark` benchmarks any OpenAI-compatible `/v1/chat/completions`
 server with SSE streaming (vLLM included). It uses only the Python standard
@@ -115,9 +142,19 @@ python -m prodbench.serving.benchmark \
   --config configs/serving.json --out results/serving_results.json
 ```
 
-See [docs/RTX3070_SERVING_RUNBOOK.md](docs/RTX3070_SERVING_RUNBOOK.md) and
-Issue #6 for the RTX 3070 run (Qwen2.5-0.5B-Instruct). No serving numbers are
-checked in until that run is completed.
+`results/serving_results.json`: RTX 3070 8GB Linux host, Qwen2.5-0.5B-Instruct,
+8 requests per level, 8/8 successful with 0 errors at every level:
+
+| Concurrency | TTFT P50 | TTFT P95 | TPOT P50 | TPOT P95 | Output tokens/s | Requests/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8.53 ms | 9.13 ms | 3.68 ms | 3.74 ms | 265.8 | 4.15 |
+| 4 | 14.57 ms | 17.21 ms | 3.81 ms | 3.82 ms | 999.6 | 15.62 |
+| 8 | 25.60 ms | 26.10 ms | 3.89 ms | 3.93 ms | 1882.3 | 29.41 |
+
+These are synthetic single-node measurements on a 0.5B model and a short
+workload (64 max output tokens); they are not a production serving claim. See
+[docs/RTX3070_SERVING_RUNBOOK.md](docs/RTX3070_SERVING_RUNBOOK.md) for the run
+procedure.
 
 ## Evidence status
 
@@ -126,7 +163,7 @@ checked in until that run is completed.
 | RAG retrieval (BM25 / BGE dense / RRF / bge-reranker) | code, synthetic data, `results/rag_results.json` | measured on this machine (MPS); synthetic corpus |
 | CUDA backtest | `results/cuda_results.json`: RTX 3070 8GB, CPU 412.17 ms → CUDA 5.905 ms, 69.80×, `max_abs_diff` 4.17e-6 | measured on RTX 3070 (`sm_86`) |
 | TensorRT FP16 risk MLP | `results/tensorrt_results.json`: FP32/FP16 p50 ≈0.0225 ms, AUC 0.890829, `latency_speedup` 1.0014× | measured on RTX 3070 (`sm_86`) |
-| vLLM serving (TTFT / TPOT / throughput) | `prodbench/serving/benchmark.py`, `configs/serving.json`, mock-server tests | harness ready; **RTX 3070 result pending** (Issue #6) |
+| vLLM serving (TTFT / TPOT / throughput) | `results/serving_results.json`: concurrency 1→8, TTFT p50 8.53→25.60 ms, output tokens/s 265.8→1882.3 | measured on RTX 3070 (`sm_86`); synthetic workload |
 | LoRA/QLoRA, OCR/layout parsing, Milvus/FAISS, Elasticsearch, Kubernetes, Prometheus/Grafana | not part of this repository | production-only experience or study notes; no public measured results here |
 
 ## Why synthetic?
