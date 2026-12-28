@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "benchmark": "ai-prod-bench/cuda",
+    "platform": "Linux-5.15.0-97-generic-x86_64-with-glibc2.35",
+    "python": "3.12.3",
+    "numpy": "2.1.3",
+    "note": "Synthetic workload; production 15min->2min is a separate company result."
+  },
+  "config": {
+    "n_assets": 100000,
+    "n_days": 2520,
+    "n_factors": 4,
+    "repeats": 5,
+    "warmup": 2,
+    "seed": 20261227
+  },
+  "cpu": {
+    "median_ms": 655.6075178086758,
+    "min_ms": 651.1943750083447,
+    "max_ms": 661.4456251263618
+  },
+  "cuda": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "median_ms": 3.436654806137085,
+    "min_ms": 3.3780038356781006,
+    "max_ms": 3.5644546151161194
+  },
+  "speedup_e2e": 190.7690922690023,
+  "max_abs_diff": 4.172325134277344e-06,
+  "status": "ok"
+}

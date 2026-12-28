@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- [ ] Run CUDA and TensorRT benchmarks on an RTX 4090 and commit results JSON (#1)
+- [x] Run CUDA and TensorRT benchmarks on an RTX 4090 24GB and commit `results/cuda_results_rtx4090.json` + `results/tensorrt_results_rtx4090.json` (#1): CUDA 655.61 ms → 3.4367 ms (190.77×), FP16 p50 0.022656 ms vs FP32 0.026880 ms, AUC 0.890902 → 0.890907; synthetic harness, not production reference.
 
 ## v0.3.0 — 2026-12-28
 
